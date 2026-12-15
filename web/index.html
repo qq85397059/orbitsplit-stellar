@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrbitSplit — atomic split payments on Stellar</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;background:#0b1020;color:#e8ecf8}
+.card{background:#141b33;border:1px solid #26315c;border-radius:14px;padding:20px;margin:16px 0}
+input{width:90px;padding:6px;border-radius:8px;border:1px solid #33407a;background:#0b1020;color:#fff}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #26315c}
+code{color:#8fd3ff;word-break:break-all}.muted{color:#9aa7cc}
+</style></head><body>
+<h1>🛰️ OrbitSplit</h1>
+<p>One Stellar transaction pays every collaborator at once — exact to the stroop,
+with a receipt hash anchored on-chain. No partial payouts, no spreadsheet disputes.</p>
+<div class="card"><h2>Split calculator</h2>
+<label>Total XLM <input id="total" type="number" value="12.5" step="0.1" min="0"></label>
+<table><tr><th>Recipient</th><th>Weight</th><th>Payout</th></tr>
+<tr><td>Creator</td><td><input class="w" type="number" value="50"></td><td class="out"></td></tr>
+<tr><td>Editor</td><td><input class="w" type="number" value="30"></td><td class="out"></td></tr>
+<tr><td>Community fund</td><td><input class="w" type="number" value="20"></td><td class="out"></td></tr>
+</table><p class="muted">Largest-remainder rounding: payouts always sum exactly to the total.</p></div>
+<div class="card"><h2>Verified on Stellar testnet</h2>
+<p>Run <code>python3 demo.py</code> to execute a fresh atomic split and verify it via Horizon.
+See the README for the recorded transaction hash and explorer link.</p></div>
+<script>
+const S=10000000;
+function calc(){
+  const total=Math.round(parseFloat(document.getElementById('total').value||0)*S);
+  const ws=[...document.querySelectorAll('.w')].map(i=>Math.max(0,parseInt(i.value)||0));
+  const sum=ws.reduce((a,b)=>a+b,0)||1;
+  let floors=ws.map(w=>Math.floor(total*w/sum));
+  let rem=ws.map((w,i)=>total*w%sum);
+  let left=total-floors.reduce((a,b)=>a+b,0);
+  [...ws.keys()].sort((a,b)=>rem[b]-rem[a]||a-b).slice(0,left).forEach(i=>floors[i]++);
+  document.querySelectorAll('.out').forEach((td,i)=>td.textContent=(floors[i]/S)+' XLM');
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script></body></html>
